@@ -132,6 +132,8 @@ namespace Cekus.Views
                 Db.Calistir("UPDATE Gebelik SET Riskli=1, RiskNedeni = ISNULL(RiskNedeni + N'; ', N'') + @n WHERE Id=@g",
                     ("@n", $"{(DateTime)v["Tarih"]:dd.MM.yyyy}: {riskNedeni}"), ("@g", gebelikId));
             Log.Yaz(id == null ? "Gebe İzlemi" : "Gebe İzlemi Güncelle", $"{g["AdSoyad"]} · {(DateTime)v["Tarih"]:dd.MM.yyyy}");
+            if (riskNedeni != null && id == null)
+                SevkFormlari.Oner(GebelikKisi(gebelikId), "Gebe", $"Gebe izleminde: {riskNedeni}.");
             return true;
         }
 
@@ -263,8 +265,17 @@ namespace Cekus.Views
             if (id == null) { v["GebelikId"] = gebelikId; v["KayitEden"] = Oturum.KullaniciAdi; }
             Db.Kaydet("LohusaIzlem", id, v);
             Log.Yaz(id == null ? "Lohusa İzlemi" : "Lohusa İzlemi Güncelle", $"{g["AdSoyad"]} · {(DateTime)v["Tarih"]:dd.MM.yyyy}");
+            if (id == null)
+            {
+                var sevk = new List<string>();
+                if (v["Kanama"] is string kn && kn.Contains("sevk")) sevk.Add("fazla kanama");
+                if (v["RuhSagligi"] is string rs && rs.Contains("sevk")) sevk.Add("depresyon şüphesi");
+                if (sevk.Count > 0) SevkFormlari.Oner(GebelikKisi(gebelikId), "Lohusa", "Lohusa izleminde: " + string.Join(", ", sevk) + ".");
+            }
             return true;
         }
+
+        static int GebelikKisi(int gebelikId) => Convert.ToInt32(Db.Deger("SELECT KisiId FROM Gebelik WHERE Id=@g", ("@g", gebelikId)));
 
         public static IEnumerable<string> Kullanicilar() =>
             Db.Tablo("SELECT AdSoyad FROM Kullanici WHERE Aktif=1 ORDER BY AdSoyad").Rows.Cast<DataRow>().Select(x => (string)x[0]);

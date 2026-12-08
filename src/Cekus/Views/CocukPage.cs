@@ -83,6 +83,14 @@ namespace Cekus.Views
             if (id == null) { v["KisiId"] = kisiId; v["KayitEden"] = Oturum.KullaniciAdi; }
             Db.Kaydet("CocukIzlem", id, v);
             Log.Yaz(id == null ? "Çocuk İzlemi" : "Çocuk İzlemi Güncelle", $"{k["AdSoyad"]} · {(DateTime)v["Tarih"]:dd.MM.yyyy} · {v["IzlemAdi"]}");
+            if (id == null)
+            {
+                var sevk = new List<string>();
+                if (v["KalcaTaramasi"] is string kt && kt.StartsWith("Şüpheli")) sevk.Add("kalça taraması şüpheli");
+                if (v["IsitmeTaramasi"] is string it && it.StartsWith("Şüpheli")) sevk.Add("işitme taraması şüpheli");
+                if (sevk.Count > 0)
+                    SevkFormlari.Oner(kisiId, Hesap.Grup(dogum, (DateTime)v["Tarih"]) == "Ergen" ? "Ergen" : "Bebek-çocuk", "İzlemde: " + string.Join(", ", sevk) + ".");
+            }
             return true;
         }
     }

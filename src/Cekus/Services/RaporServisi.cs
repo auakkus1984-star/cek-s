@@ -77,6 +77,13 @@ namespace Cekus.Services
             foreach (var islem in Views.ApFormlari.Islemler)
                 E(A, "  " + islem, $"SELECT COUNT(*) FROM ApKayit WHERE Tarih >= @b AND Tarih < @e AND Islem = N'{islem.Replace("'", "''")}'");
 
+            const string Sv = "Sevk";
+            E(Sv, "Yapılan sevk", "SELECT COUNT(*) FROM Sevk WHERE Tarih >= @b AND Tarih < @e");
+            foreach (var bolum in Views.SevkFormlari.Bolumler)
+                E(Sv, "  " + bolum, $"SELECT COUNT(*) FROM Sevk WHERE Tarih >= @b AND Tarih < @e AND Bolum = N'{bolum.Replace("'", "''")}'");
+            E(Sv, "Dönüşü alınan (dönemde)", "SELECT COUNT(*) FROM Sevk WHERE DonusTarihi >= @b AND DonusTarihi < @e AND Durum = N'Döndü'");
+            E(Sv, "Dönem sonunda dönüşü beklenen", "SELECT COUNT(*) FROM Sevk WHERE Tarih <= @s AND (DonusTarihi IS NULL OR DonusTarihi > @s) AND Durum IN (N'Dönüş bekleniyor', N'Döndü')");
+
             const string Eg = "Eğitim";
             E(Eg, "Eğitim faaliyeti", "SELECT COUNT(*) FROM Egitim WHERE Tarih >= @b AND Tarih < @e");
             E(Eg, "Katılımcı (kadın)", "SELECT ISNULL(SUM(KatilimciKadin), 0) FROM Egitim WHERE Tarih >= @b AND Tarih < @e");
@@ -165,6 +172,11 @@ namespace Cekus.Services
             FROM ApKayit a JOIN Kisi k ON k.Id = a.KisiId LEFT JOIN Malzeme m ON m.Id = a.MalzemeId
             WHERE a.Tarih >= @b AND a.Tarih < @e ORDER BY a.Tarih, k.Ad", bas, bit);
 
+        public static DataTable SevkListesi(DateTime bas, DateTime bit) => T(@"SELECT s.Tarih, k.Ad + N' ' + k.Soyad AS [Ad Soyad], k.TcKimlikNo AS [TC Kimlik No],
+                s.Bolum AS [Bölüm], s.Neden, s.Kurum, s.Aciliyet, s.Durum, s.DonusTarihi AS [Dönüş Tarihi], s.Sonuc AS [Sonuç], s.Yapan AS [Sevk Eden]
+            FROM Sevk s JOIN Kisi k ON k.Id = s.KisiId
+            WHERE s.Tarih >= @b AND s.Tarih < @e ORDER BY s.Tarih, k.Ad", bas, bit);
+
         public static DataTable EgitimListesi(DateTime bas, DateTime bit) => T(@"SELECT Tarih, Konu, HedefGrup AS [Hedef Grup], Yer,
                 KatilimciKadin AS [Kadın], KatilimciErkek AS [Erkek], KatilimciKadin + KatilimciErkek AS [Toplam], Egitimci AS [Eğitimci]
             FROM Egitim WHERE Tarih >= @b AND Tarih < @e ORDER BY Tarih", bas, bit);
@@ -189,6 +201,7 @@ namespace Cekus.Services
                 sayfalar.Add((LohusaIzlemListesi(bas, bit), "Lohusa İzlemleri", $"LOHUSA İZLEM LİSTESİ · {d}", null));
                 sayfalar.Add((CocukIzlemListesi(bas, bit), "Çocuk İzlemleri", $"BEBEK-ÇOCUK-ERGEN İZLEM LİSTESİ · {d}", null));
                 sayfalar.Add((ApListesi(bas, bit), "AP Kayıtları", $"AİLE PLANLAMASI KAYITLARI · {d}", null));
+                sayfalar.Add((SevkListesi(bas, bit), "Sevkler", $"SEVK LİSTESİ · {d}", null));
                 sayfalar.Add((EgitimListesi(bas, bit), "Eğitimler", $"EĞİTİM FAALİYETLERİ · {d}", new[] { "Kadın", "Erkek", "Toplam" }));
             }
             ExcelRapor.CokluAktar(sayfalar, dosya);

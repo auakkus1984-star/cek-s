@@ -43,6 +43,7 @@ namespace Cekus
             MenuEkle("🤰  Gebe ve Lohusa", () => new GebePage());
             MenuEkle("👶  Bebek, Çocuk, Ergen", () => new CocukPage());
             MenuEkle("💊  Aile Planlaması", () => new ApPage());
+            MenuEkle("🏥  Sevk Takibi", () => new SevkPage());
             MenuEkle("📦  Malzeme Stok", () => new StokPage());
             MenuEkle("🎓  Eğitimler", () => new EgitimPage());
             MenuEkle("📊  Raporlar", () => new RaporPage());

@@ -109,6 +109,10 @@ namespace Cekus.Views
                 _kartlar.Children.Add(Kart("Yaklaşan izlem", yaklasan, $"{AyarServisi.Sayi("YaklasanGun", 14):0} gün içinde başlayacak", "#1F3A5F", () => Ac("İzlem Takvimi")));
                 _kartlar.Children.Add(Kart("Kaçırılan izlem", kacan, $"Son {AyarServisi.Sayi("KacirilanGun", 60):0} günde süresi geçen", kacan > 0 ? "#C8102E" : "#1B7F3A", () => Ac("İzlem Takvimi")));
                 _kartlar.Children.Add(Kart("AP kontrolü gelen", apKontrol, "Kontrol tarihi geçmiş / 14 gün içinde", apKontrol > 0 ? "#B26A00" : "#1F3A5F", () => Ac("Aile Planlaması")));
+                var sevk = Sayi("SELECT COUNT(*) FROM Sevk WHERE Durum=N'Dönüş bekleniyor'");
+                var sevkGeciken = Sayi("SELECT COUNT(*) FROM Sevk WHERE Durum=N'Dönüş bekleniyor' AND Tarih < DATEADD(day,-14,CAST(GETDATE() AS date))");
+                _kartlar.Children.Add(Kart("Dönüşü beklenen sevk", sevk, sevkGeciken > 0 ? $"{sevkGeciken} tanesi 14 günü geçti" : "Geciken yok",
+                    sevkGeciken > 0 ? "#C8102E" : "#1F3A5F", () => Ac("Sevk")));
                 _kartlar.Children.Add(Kart("Kritik stok", kritik, "Kritik seviyede / altında malzeme", kritik > 0 ? "#C8102E" : "#1B7F3A", () => Ac("Stok")));
 
                 var b = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
