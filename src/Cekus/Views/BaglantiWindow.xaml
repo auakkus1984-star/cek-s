@@ -1,0 +1,31 @@
+<Window x:Class="Cekus.Views.BaglantiWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Veritabanı Bağlantısı" Width="460" SizeToContent="Height"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize">
+    <StackPanel Margin="24">
+        <TextBlock Text="Veritabanı Bağlantısı" FontSize="20" FontWeight="Bold" Foreground="#1F3A5F"/>
+        <TextBlock TextWrapping="Wrap" Foreground="#555" Margin="0,4,0,16"
+                   Text="Ortak SQL Server'ın bulunduğu bilgisayarın adını girin. Sunucu bilgisayarın kendisinde '.\SQLEXPRESS', diğer bilgisayarlarda 'BILGISAYARADI\SQLEXPRESS' yazılır."/>
+
+        <TextBlock Text="Sunucu"/>
+        <TextBox x:Name="txtSunucu" Margin="0,2,0,10" Padding="4"/>
+        <TextBlock Text="Veritabanı adı"/>
+        <TextBox x:Name="txtVeritabani" Margin="0,2,0,10" Padding="4"/>
+
+        <CheckBox x:Name="chkWindows" Content="Windows kimlik doğrulaması kullan" Margin="0,0,0,10"
+                  Checked="Kimlik_Degisti" Unchecked="Kimlik_Degisti"/>
+        <StackPanel x:Name="pnlSql">
+            <TextBlock Text="SQL kullanıcı adı"/>
+            <TextBox x:Name="txtKullanici" Margin="0,2,0,10" Padding="4"/>
+            <TextBlock Text="SQL şifresi"/>
+            <PasswordBox x:Name="txtSifre" Margin="0,2,0,10" Padding="4"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button Content="Vazgeç" IsCancel="True"/>
+            <Button x:Name="btnKaydet" Content="Bağlan ve Kaydet" IsDefault="True" Style="{StaticResource AnaButon}" Click="Kaydet_Click" Margin="0"/>
+        </StackPanel>
+        <TextBlock x:Name="tbDurum" Foreground="#C8102E" TextWrapping="Wrap" Margin="0,10,0,0"/>
+    </StackPanel>
+</Window>

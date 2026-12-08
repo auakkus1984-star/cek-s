@@ -1,0 +1,80 @@
+name: Derle ve Kurulum Olustur
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  derle:
+    runs-on: windows-latest
+    env:
+      SURUM: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Programi derle (tek dosya, kendi icinde .NET)
+        run: >
+          dotnet publish src/Cekus/Cekus.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:Version=${{ env.SURUM }} -o publish
+
+      - name: SQL Server Express onbellegi
+        id: sqlcache
+        uses: actions/cache@v4
+        with:
+          path: sqlmedia
+          key: sqlexpr-2022-core-v1
+
+      - name: SQL Server 2022 Express indir
+        if: steps.sqlcache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force sqlmedia | Out-Null
+          $adresler = @(
+            'https://download.microsoft.com/download/5/1/4/5145fe04-4d30-4b85-b0d1-39533663a2f1/SQL2022-SSEI-Expr.exe',
+            'https://go.microsoft.com/fwlink/p/?linkid=2216019&clcid=0x409&culture=en-us&country=us'
+          )
+          $tamam = $false
+          foreach ($a in $adresler) {
+            try {
+              Invoke-WebRequest -Uri $a -OutFile ssei.exe -UseBasicParsing
+              if ((Get-Item ssei.exe).Length -gt 1MB) { $tamam = $true; Write-Host "Indirildi: $a"; break }
+            } catch { Write-Host "Olmadi: $a - $($_.Exception.Message)" }
+          }
+          if (-not $tamam) { throw 'SQL2022-SSEI-Expr.exe indirilemedi' }
+          $p = Start-Process -FilePath .\ssei.exe -ArgumentList '/ACTION=Download',"/MEDIAPATH=$PWD\sqlmedia",'/MEDIATYPE=Core','/QUIET' -Wait -PassThru
+          Write-Host "SSEI cikis kodu: $($p.ExitCode)"
+          Get-ChildItem sqlmedia -Recurse | Format-Table FullName, Length -AutoSize
+          if (-not (Test-Path sqlmedia\SQLEXPR_x64_ENU.exe)) {
+            $f = Get-ChildItem sqlmedia -Recurse -Filter 'SQLEXPR*x64*.exe' | Select-Object -First 1
+            if ($f) { Move-Item $f.FullName sqlmedia\SQLEXPR_x64_ENU.exe -Force } else { throw 'SQLEXPR_x64_ENU.exe bulunamadi' }
+          }
+
+      - name: Inno Setup kur
+        run: choco install innosetup -y --no-progress
+
+      - name: Kurulum dosyasini (setup.exe) olustur
+        shell: pwsh
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$env:SURUM" "installer\Cekus.iss"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cekus-Kurulum-${{ env.SURUM }}
+          path: installer/Output/*.exe
+
+      - name: Surum yayinla (v* etiketi icin)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/Output/*.exe
