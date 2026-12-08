@@ -41,6 +41,7 @@ namespace Cekus.Views
             }));
             hizli.Children.Add(Gorsel.Buton("💊 Aile planlaması kaydı", () => { if (ApFormlari.Kayit(null)) Yukle(); }));
             hizli.Children.Add(Gorsel.Buton("👤 Yeni danışan", () => { if (KisiFormu.Ac(null) != null) Yukle(); }));
+            hizli.Children.Add(Gorsel.Buton("🌐 DYS'ye git", DysPage.DysAc));
             ust.Children.Add(hizli);
 
             ust.Children.Add(Kartlar.Bolum("📋 Takip durumu"));
@@ -113,6 +114,10 @@ namespace Cekus.Views
                 var sevkGeciken = Sayi("SELECT COUNT(*) FROM Sevk WHERE Durum=N'Dönüş bekleniyor' AND Tarih < DATEADD(day,-14,CAST(GETDATE() AS date))");
                 _kartlar.Children.Add(Kart("Dönüşü beklenen sevk", sevk, sevkGeciken > 0 ? $"{sevkGeciken} tanesi 14 günü geçti" : "Geciken yok",
                     sevkGeciken > 0 ? "#C8102E" : "#1F3A5F", () => Ac("Sevk")));
+                var evrak = Sayi("SELECT COUNT(*) FROM DysEvrak WHERE KullaniciId=@k AND Durum=N'Açık'", ("@k", Oturum.KullaniciId));
+                var evrakGec = Sayi("SELECT COUNT(*) FROM DysEvrak WHERE KullaniciId=@k AND Durum=N'Açık' AND SonTarih < CAST(GETDATE() AS date)", ("@k", Oturum.KullaniciId));
+                _kartlar.Children.Add(Kart("Açık DYS evrakım", evrak, evrakGec > 0 ? $"{evrakGec} tanesinin son tarihi geçti" : "Yalnızca size ait",
+                    evrakGec > 0 ? "#C8102E" : "#1F3A5F", () => Ac("DYS")));
                 _kartlar.Children.Add(Kart("Kritik stok", kritik, "Kritik seviyede / altında malzeme", kritik > 0 ? "#C8102E" : "#1B7F3A", () => Ac("Stok")));
 
                 var b = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);

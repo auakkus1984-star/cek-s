@@ -21,6 +21,7 @@ En fazla **10 personel** aynı anda, ortak bir SQL Server veritabanı üzerinden
 | **Malzeme Stok** | Giriş, sayım düzeltme, diğer çıkış; hareket geçmişi; kritik seviye uyarısı. |
 | **Eğitimler** | Grup eğitimleri: konu, hedef grup, yer, kadın/erkek katılımcı, süre, eğitimci. |
 | **Raporlar** | Aylık / üç aylık / yıllık: özet göstergeler, AP yöntem dağılımı, malzeme hareket tablosu (dönem başı-giriş-çıkış-dönem sonu), eğitim, mahalleye göre ve personele göre hizmet. **Excel raporu** imza bloklarıyla; istenirse kişi kişi ayrıntı listeleriyle. |
+| **DYS (Evrak)** | Bakanlık DYS'ye kısayol: her kullanıcı kendi DYS kullanıcı adını kaydeder, "DYS'yi aç" sayfayı tarayıcıda açar ve kullanıcı adını panoya koyar. **DYS şifresi programda saklanmaz.** Altında her kullanıcının yalnızca kendisinin gördüğü evrak takip listesi (sayı, konu, son tarih; geciken kırmızı). Ana sayfada "Açık DYS evrakım" kartı. DYS adresi Genel Ayarlar → DysAdresi'nden değiştirilebilir. |
 | **Tanımlar** | İzlem takvimi (gün aralıkları), AP yöntemleri, malzemeler, eğitim konuları, genel ayarlar, kurum logosu. |
 | **Kullanıcılar** | Kayıt onayı, şifre sıfırlama, aktif/pasif. Aktif kullanıcı sayısı 10 ile sınırlı (Genel Ayarlar → AzamiKullanici). |
 | **İşlem Geçmişi** | Kim, ne zaman, hangi kaydı ekledi / değiştirdi / sildi. |

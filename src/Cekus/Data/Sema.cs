@@ -50,6 +50,9 @@ CREATE TABLE dbo.Kullanici(
     SifreDegistirmeli BIT NOT NULL DEFAULT 0,
     KayitTarihi DATETIME2 NOT NULL DEFAULT SYSDATETIME())",
 
+@"IF COL_LENGTH(N'dbo.Kullanici', N'DysKullaniciAdi') IS NULL
+ALTER TABLE dbo.Kullanici ADD DysKullaniciAdi NVARCHAR(100) NULL",
+
 @"IF OBJECT_ID(N'dbo.Ayar') IS NULL
 CREATE TABLE dbo.Ayar(
     Anahtar NVARCHAR(50) NOT NULL PRIMARY KEY,
@@ -269,6 +272,20 @@ CREATE TABLE dbo.Sevk(
     KayitEden NVARCHAR(50) NULL,
     KayitTarihi DATETIME2 NOT NULL DEFAULT SYSDATETIME())",
 
+@"IF OBJECT_ID(N'dbo.DysEvrak') IS NULL
+CREATE TABLE dbo.DysEvrak(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    KullaniciId INT NOT NULL REFERENCES dbo.Kullanici(Id) ON DELETE CASCADE,
+    Tarih DATE NOT NULL,
+    Tur NVARCHAR(40) NOT NULL,
+    Sayi NVARCHAR(100) NULL,
+    Konu NVARCHAR(300) NOT NULL,
+    Ilgili NVARCHAR(150) NULL,
+    SonTarih DATE NULL,
+    Durum NVARCHAR(20) NOT NULL DEFAULT N'Açık',
+    Notlar NVARCHAR(1000) NULL,
+    KayitTarihi DATETIME2 NOT NULL DEFAULT SYSDATETIME())",
+
 @"IF OBJECT_ID(N'dbo.Egitim') IS NULL
 CREATE TABLE dbo.Egitim(
     Id INT IDENTITY(1,1) PRIMARY KEY,
@@ -294,6 +311,7 @@ CREATE TABLE dbo.Egitim(
             ("SifirlamaSifresi", "12345", "Hatalı giriş sınırı aşılınca atanan geçici şifre (girişte yenisi istenir)"),
             ("OtomatikSifreSifirlama", "1", "1 = sınır aşılınca şifre otomatik geçici şifreye döner; 0 = hesap kilitlenir, başka bir kullanıcı Kullanıcılar ekranından sıfırlar"),
             ("YeniKayitOnayGerekli", "1", "1 = kendi kaydını oluşturan personel, kayıtlı bir kullanıcı onaylayana kadar giriş yapamaz; 0 = hemen girebilir"),
+            ("DysAdresi", "https://dys.saglik.gov.tr", "Bakanlık Doküman Yönetim Sistemi (DYS) giriş adresi; değişirse buradan güncelleyin"),
             ("YaklasanGun", "14", "İzlem takviminde kaç gün sonra başlayacak izlemlerin 'yaklaşan' olarak gösterileceği"),
             ("KacirilanGun", "60", "İzlem takviminde son kaç günde süresi geçen izlemlerin 'kaçırılan' olarak gösterileceği"),
             ("YuksekTansiyon", "140/90", "Bu değer ve üstündeki gebe/lohusa tansiyonunda uyarı verilir"),

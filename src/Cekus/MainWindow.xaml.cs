@@ -47,6 +47,7 @@ namespace Cekus
             MenuEkle("📦  Malzeme Stok", () => new StokPage());
             MenuEkle("🎓  Eğitimler", () => new EgitimPage());
             MenuEkle("📊  Raporlar", () => new RaporPage());
+            MenuEkle("📁  DYS (Evrak)", () => new DysPage());
             MenuEkle("⚙  Tanımlar ve Ayarlar", () => new TanimlarPage());
             MenuEkle("🔑  Kullanıcılar", () => new KullaniciPage());
             MenuEkle("📜  İşlem Geçmişi", () => new LogPage());
