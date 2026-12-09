@@ -135,6 +135,7 @@ namespace Cekus.Views
                 if (id != null) { Listele(); if (Arayuz.Onay("Kayıt açıldı. Şimdi izlem de girilsin mi?")) { CocukFormlari.Izlem(null, id.Value); Listele(); } }
             }));
             b.Add(Gorsel.Buton("Danışan bilgileri", () => { if (Sec() is { } r && KisiFormu.Ac((int)r["Id"]) != null) Listele(); }));
+            b.Add(Gorsel.Buton("📥 Excel / PDF'den aktar", () => MainWindow.Ana?.Goster(new AktarimPage(3))));
             b.Add(Gorsel.Buton("Excel'e aktar", () =>
             {
                 var dt = ((DataView)_liste.Grid.ItemsSource).ToTable();

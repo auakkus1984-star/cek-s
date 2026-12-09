@@ -130,6 +130,7 @@ namespace Cekus.Views
             b.Add(Gorsel.Buton("Aynı kişiye yeni kayıt", () => { if (_liste.SeciliYadaUyar() is { } r && ApFormlari.Kayit(null, (int)r["KisiId"])) Listele(); }));
             b.Add(Gorsel.Buton("Düzenle", Duzenle));
             b.Add(Gorsel.Buton("Sil", Sil));
+            b.Add(Gorsel.Buton("📥 Excel / PDF'den aktar", () => MainWindow.Ana?.Goster(new AktarimPage(4))));
             b.Add(Gorsel.Buton("Excel'e aktar", () =>
             {
                 var dt = ((DataView)_liste.Grid.ItemsSource).ToTable();

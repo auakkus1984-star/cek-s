@@ -324,6 +324,7 @@ namespace Cekus.Views
             b.Add(Gorsel.Buton("🤱 Lohusa izlemi ekle", () => { if (Sec() is { } r && GebeFormlari.LohusaIzlem(null, (int)r["Id"])) Listele(); }, true));
             b.Add(Gorsel.Buton("Danışan bilgileri", () => { if (Sec() is { } r && KisiFormu.Ac((int)r["KisiId"]) != null) Listele(); }));
             b.Add(Gorsel.Buton("Gebeliği sil", Sil));
+            b.Add(Gorsel.Buton("📥 Excel / PDF'den aktar", () => MainWindow.Ana?.Goster(new AktarimPage(1))));
             b.Add(Gorsel.Buton("Excel'e aktar", () =>
             {
                 var dt = ((DataView)_liste.Grid.ItemsSource).ToTable();

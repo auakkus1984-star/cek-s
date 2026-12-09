@@ -127,9 +127,7 @@ namespace Cekus.Views
             _liste.Butonlar.Children.Add(Gorsel.Buton("🏥 Sevk", () => { if (_liste.SeciliYadaUyar("bir kişi") is { } r) { SevkFormlari.Kayit(null, (int)r["Id"]); GecmisGoster(); } }));
             _liste.Butonlar.Children.Add(Gorsel.Buton("🖨 Kişi kartı", KisiKarti));
             _liste.Butonlar.Children.Add(Gorsel.Buton("Sil", Sil));
-            _liste.Butonlar.Children.Add(Gorsel.Buton("📥 Excel'den aktar", Aktar));
-            _liste.Butonlar.Children.Add(Gorsel.Buton("Aktarım şablonu", () =>
-                Arayuz.ExcelKaydetVeAc("Danisan Aktarim Sablonu.xlsx", DanisanAktarim.SablonYaz)));
+            _liste.Butonlar.Children.Add(Gorsel.Buton("📥 Excel / PDF'den aktar", () => MainWindow.Ana?.Goster(new AktarimPage(0))));
             _liste.Butonlar.Children.Add(Gorsel.Buton("Excel'e aktar", () =>
                 Arayuz.ExcelKaydetVeAc("Danisan Listesi.xlsx", y => ExcelRapor.TabloAktar(Disari(_liste), "Danışanlar", "DANIŞAN LİSTESİ", y))));
             _liste.Grid.MouseDoubleClick += (s, e) => { if (_liste.Secili != null) Duzenle(); };
@@ -252,26 +250,6 @@ namespace Cekus.Views
                          (k["Telefon"] is string tel ? $" · Tel {tel}" : "");
             Arayuz.ExcelKaydetVeAc($"Kisi Karti {r["Ad Soyad"]}.xlsx", y => ExcelRapor.TabloAktar(Gecmis(id), "Kişi Kartı", baslik, y));
             Log.Yaz("Kişi Kartı", $"{r["Ad Soyad"]} (#{id})");
-        }
-
-        void Aktar()
-        {
-            var d = new Microsoft.Win32.OpenFileDialog { Filter = "Excel (*.xlsx)|*.xlsx", Title = "Danışan listesi seçin" };
-            if (d.ShowDialog() != true) return;
-            System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
-            DanisanAktarim.Sonuc s;
-            try { s = DanisanAktarim.Oku(d.FileName); }
-            finally { System.Windows.Input.Mouse.OverrideCursor = null; }
-            var mesaj = $"Dosyada {s.Toplam} kişi bulundu.\n\n" +
-                        $"• Aktarılacak yeni kişi: {s.Yeni.Count}\n" +
-                        $"• Zaten kayıtlı (atlanacak): {s.Mevcut}\n" +
-                        $"• Uyarı / hata: {s.Hatalar.Count}" +
-                        (s.Hatalar.Count > 0 ? "\n\n" + string.Join("\n", s.Hatalar.Take(12)) + (s.Hatalar.Count > 12 ? $"\n… ve {s.Hatalar.Count - 12} satır daha" : "") : "");
-            if (s.Yeni.Count == 0) { Arayuz.Bilgi(mesaj + "\n\nAktarılacak yeni kişi yok."); return; }
-            if (!Arayuz.Onay(mesaj + $"\n\n{s.Yeni.Count} kişi aktarılsın mı?")) return;
-            var n = DanisanAktarim.Yaz(s);
-            Arayuz.Bilgi($"{n} danışan aktarıldı.");
-            Listele();
         }
 
         void Duzenle()
